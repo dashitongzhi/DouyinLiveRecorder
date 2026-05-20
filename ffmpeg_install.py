@@ -175,7 +175,7 @@ def ensure_ffmpeg_installed(func):
     def wrapper(*args, **kwargs):
         try:
             result = subprocess.run(['ffmpeg', '-version'], capture_output=True)
-            version = result.stdout.strip()
+            version = result.stdout.decode('utf-8').strip() if result.stdout else ''
             if result.returncode == 0 and version:
                 return func(*args, **kwargs)
         except FileNotFoundError:
@@ -183,10 +183,7 @@ def ensure_ffmpeg_installed(func):
         return False
 
     def wrapped_func(*args, **kwargs):
-        if sys.version_info >= (3, 7):
-            res = wrapper(*args, **kwargs)
-        else:
-            res = wrapper(*args, **kwargs)
+        res = wrapper(*args, **kwargs)
         if not res:
             install_ffmpeg()
             res = wrapper(*args, **kwargs)
@@ -202,7 +199,7 @@ def ensure_ffmpeg_installed(func):
 def check_ffmpeg_installed() -> bool:
     try:
         result = subprocess.run(['ffmpeg', '-version'], capture_output=True)
-        version = result.stdout.strip()
+        version = result.stdout.decode('utf-8').strip() if result.stdout else ''
         if result.returncode == 0 and version:
             return True
     except FileNotFoundError:

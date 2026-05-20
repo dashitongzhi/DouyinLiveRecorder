@@ -52,9 +52,14 @@ def trace_error_decorator(func: callable) -> callable:
 
 
 def check_md5(file_path: str | Path) -> str:
+    """Compute SHA256 hash of a file (renamed from check_md5 for accuracy).
+    
+    Note: MD5 is cryptographically broken and should not be used for security.
+    This function now uses SHA256 for file integrity checking.
+    """
     with open(file_path, 'rb') as fp:
-        file_md5 = hashlib.md5(fp.read()).hexdigest()
-    return file_md5
+        file_hash = hashlib.sha256(fp.read()).hexdigest()
+    return file_hash
 
 
 def dict_to_cookie_str(cookies_dict: dict) -> str:

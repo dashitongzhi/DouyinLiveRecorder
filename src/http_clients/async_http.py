@@ -18,7 +18,7 @@ async def async_req(
         return_cookies: bool = False,
         include_cookies: bool = False,
         abroad: bool = False,
-        content_conding: str = 'utf-8',
+        content_coding: str = 'utf-8',
         verify: bool = False,
         http2: bool = True
 ) -> OptionalDict | OptionalStr | tuple:

@@ -25,6 +25,12 @@ class ProxyInfo:
 
 
 class ProxyDetector:
+    """Detects system proxy settings on Windows and Linux platforms.
+    
+    On Windows, reads proxy settings from the Windows Registry.
+    On Linux, reads proxy settings from environment variables.
+    """
+    
     def __init__(self):
         if sys.platform.startswith('win'):
             import winreg
@@ -36,6 +42,11 @@ class ProxyDetector:
             self.__is_windows = False
 
     def get_proxy_info(self) -> ProxyInfo:
+        """Get the current system proxy information.
+        
+        Returns:
+            ProxyInfo: Object containing proxy IP and port.
+        """
         if sys.platform.startswith('win'):
             ip, port = self._get_proxy_info_windows()
         else:
@@ -43,12 +54,22 @@ class ProxyDetector:
         return ProxyInfo(ip, port)
 
     def is_proxy_enabled(self) -> bool:
+        """Check if system proxy is enabled.
+        
+        Returns:
+            bool: True if proxy is enabled, False otherwise.
+        """
         if sys.platform.startswith('win'):
             return self._is_proxy_enabled_windows()
         else:
             return self._is_proxy_enabled_linux()
 
     def _get_proxy_info_windows(self) -> tuple[str, str]:
+        """Get proxy info from Windows Registry.
+        
+        Returns:
+            tuple: (ip, port) strings, empty strings if not available.
+        """
         ip, port = "", ""
         if self._is_proxy_enabled_windows():
             try:
@@ -56,29 +77,42 @@ class ProxyDetector:
                 if ip_port:
                     ip, port = ip_port.split(":")
             except FileNotFoundError as err:
-                logger.warning("No proxy information found: " + str(err))
+                logger.warning("No proxy information found: %s", err)
             except Exception as err:
-                logger.error("An error occurred: " + str(err))
+                logger.error("An error occurred while getting proxy info: %s", err)
         else:
             logger.debug("No proxy is enabled on the system")
         return ip, port
 
     def _is_proxy_enabled_windows(self) -> bool:
+        """Check if proxy is enabled on Windows.
+        
+        Returns:
+            bool: True if proxy is enabled, False otherwise.
+        """
         try:
             if self.winreg.QueryValueEx(self.__INTERNET_SETTINGS, "ProxyEnable")[0] == 1:
                 return True
         except FileNotFoundError as err:
-            print("No proxy information found: " + str(err))
+            logger.warning("No proxy information found: %s", err)
         except Exception as err:
-            print("An error occurred: " + str(err))
+            logger.error("An error occurred while checking proxy status: %s", err)
         return False
 
     @staticmethod
     def _get_proxy_info_linux() -> tuple[str, str]:
+        """Get proxy info from environment variables.
+        
+        Checks HTTP_PROXY, HTTPS_PROXY, and FTP_PROXY environment variables
+        (also supports lowercase versions).
+        
+        Returns:
+            tuple: (ip, port) strings, empty strings if not available.
+        """
         proxies = {
-            'http': os.getenv('http_proxy'),
-            'https': os.getenv('https_proxy'),
-            'ftp': os.getenv('ftp_proxy')
+            'http': os.getenv('http_proxy') or os.getenv('HTTP_PROXY'),
+            'https': os.getenv('https_proxy') or os.getenv('HTTPS_PROXY'),
+            'ftp': os.getenv('ftp_proxy') or os.getenv('FTP_PROXY')
         }
         ip = port = ""
         for proto, proxy in proxies.items():
@@ -88,5 +122,10 @@ class ProxyDetector:
         return ip, port
 
     def _is_proxy_enabled_linux(self) -> bool:
+        """Check if proxy is enabled on Linux.
+        
+        Returns:
+            bool: True if any proxy environment variable is set, False otherwise.
+        """
         proxies = self._get_proxy_info_linux()
         return any(proxy != '' for proxy in proxies)
