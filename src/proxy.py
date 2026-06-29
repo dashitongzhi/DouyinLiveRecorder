@@ -1,5 +1,6 @@
 import os
 import sys
+from urllib.parse import urlparse
 from enum import Enum, auto
 from dataclasses import dataclass, field
 from .utils import logger
@@ -117,9 +118,32 @@ class ProxyDetector:
         ip = port = ""
         for proto, proxy in proxies.items():
             if proxy:
-                ip, port = proxy.split(':')
+                ip, port = ProxyDetector._parse_proxy_url(proxy, proto)
                 break
         return ip, port
+
+    @staticmethod
+    def _parse_proxy_url(proxy: str, default_scheme: str = 'http') -> tuple[str, str]:
+        proxy = proxy.strip()
+        if not proxy:
+            return "", ""
+
+        parsed = urlparse(proxy if '://' in proxy else f'{default_scheme}://{proxy}')
+        hostname = parsed.hostname or ""
+        try:
+            port = str(parsed.port or ProxyDetector._default_port(parsed.scheme))
+        except ValueError as err:
+            logger.warning("Invalid proxy port in %s: %s", proxy, err)
+            return "", ""
+        return hostname, port if hostname else ""
+
+    @staticmethod
+    def _default_port(scheme: str) -> int:
+        return {
+            'http': 80,
+            'https': 443,
+            'ftp': 21,
+        }.get(scheme, 80)
 
     def _is_proxy_enabled_linux(self) -> bool:
         """Check if proxy is enabled on Linux.

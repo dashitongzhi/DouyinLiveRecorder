@@ -120,7 +120,9 @@ def tg_bot(chat_id: int, token: str, content: str) -> Dict[str, Any]:
         url = f'https://api.telegram.org/bot{token}/sendMessage'
         data = json.dumps(json_data).encode('utf-8')
         req = urllib.request.Request(url, data=data, headers=headers)
-        urllib.request.urlopen(req, timeout=15)
+        with urllib.request.urlopen(req, timeout=15) as response:
+            if response.status != 200:
+                raise urllib.error.HTTPError(url, response.status, response.reason, response.headers, response)
         return {"success": [1], "error": []}
     except Exception as e:
         print(f'tg推送失败, 聊天ID：{chat_id}, 错误信息:{e}')

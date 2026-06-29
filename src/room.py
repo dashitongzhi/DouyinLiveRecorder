@@ -43,7 +43,7 @@ async def get_xbogus(url: str, headers: dict | None = None) -> str:
     if not headers or 'user-agent' not in (k.lower() for k in headers):
         headers = HEADERS
     query = urllib.parse.urlparse(url).query
-    with open(f'{JS_SCRIPT_PATH}/x-bogus.js', 'r') as js_file:
+    with open(f'{JS_SCRIPT_PATH}/x-bogus.js', 'r', encoding='utf-8') as js_file:
         js_code = js_file.read()
     xbogus = execjs.compile(js_code).call(
         'sign', query, headers.get("User-Agent", "user-agent"))

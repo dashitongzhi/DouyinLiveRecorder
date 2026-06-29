@@ -1669,22 +1669,22 @@ def backup_file(file_path: str, backup_dir_path: str, limit_counts: int = 6) -> 
 
 
 def backup_file_start() -> None:
-    config_md5 = ''
-    url_config_md5 = ''
+    config_sha256 = ''
+    url_config_sha256 = ''
 
     while True:
         try:
             if os.path.exists(config_file):
-                new_config_md5 = utils.check_md5(config_file)
-                if new_config_md5 != config_md5:
+                new_config_sha256 = utils.check_sha256(config_file)
+                if new_config_sha256 != config_sha256:
                     backup_file(config_file, backup_dir)
-                    config_md5 = new_config_md5
+                    config_sha256 = new_config_sha256
 
             if os.path.exists(url_config_file):
-                new_url_config_md5 = utils.check_md5(url_config_file)
-                if new_url_config_md5 != url_config_md5:
+                new_url_config_sha256 = utils.check_sha256(url_config_file)
+                if new_url_config_sha256 != url_config_sha256:
                     backup_file(url_config_file, backup_dir)
-                    url_config_md5 = new_url_config_md5
+                    url_config_sha256 = new_url_config_sha256
             time.sleep(600)
         except Exception as e:
             logger.error(f"备份配置文件失败, 错误信息: {e}")
