@@ -20,8 +20,14 @@ async def async_req(
         abroad: bool = False,
         content_conding: str = 'utf-8',
         verify: bool = False,
-        http2: bool = True
+        http2: bool = True,
+        **kwargs: Any
 ) -> OptionalDict | OptionalStr | tuple:
+    content_coding = kwargs.pop('content_coding', content_conding)
+    if kwargs:
+        unknown = ', '.join(kwargs)
+        raise TypeError(f"async_req() got unexpected keyword argument(s): {unknown}")
+
     if headers is None:
         headers = {}
     try:
@@ -36,9 +42,11 @@ async def async_req(
         if redirect_url:
             return str(response.url)
         elif return_cookies:
+            response.encoding = content_coding
             cookies_dict = {name: value for name, value in response.cookies.items()}
             return (response.text, cookies_dict) if include_cookies else cookies_dict
         else:
+            response.encoding = content_coding
             resp_str = response.text
     except Exception as e:
         resp_str = str(e)

@@ -51,10 +51,26 @@ def trace_error_decorator(func: callable) -> callable:
     return wrapper
 
 
-def check_md5(file_path: str | Path) -> str:
+def _file_hash(file_path: str | Path, algorithm: str) -> str:
+    file_hash = hashlib.new(algorithm)
     with open(file_path, 'rb') as fp:
-        file_md5 = hashlib.md5(fp.read()).hexdigest()
-    return file_md5
+        for chunk in iter(lambda: fp.read(1024 * 1024), b''):
+            file_hash.update(chunk)
+    return file_hash.hexdigest()
+
+
+def check_sha256(file_path: str | Path) -> str:
+    """Compute the SHA256 hash of a file."""
+    return _file_hash(file_path, 'sha256')
+
+
+def check_md5(file_path: str | Path) -> str:
+    """Compute the MD5 hash of a file.
+
+    Prefer check_sha256() for new code. This compatibility helper keeps the
+    historical MD5 behavior for callers that depend on it.
+    """
+    return _file_hash(file_path, 'md5')
 
 
 def dict_to_cookie_str(cookies_dict: dict) -> str:
@@ -203,4 +219,3 @@ def get_query_params(url: str, param_name: OptionalStr) -> dict | list[str]:
     else:
         values = query_params.get(param_name, [])
         return values
-    
